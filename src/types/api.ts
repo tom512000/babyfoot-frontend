@@ -1,0 +1,170 @@
+export type Iri = string;
+
+export interface Collection<T> {
+    member: T[];
+    totalItems: number;
+}
+
+export interface Resource {
+    '@id': Iri;
+    id: string;
+}
+
+export interface FileRef {
+    id: string;
+    name?: string;
+    filePath: string;
+}
+
+export interface GameMatchMode extends Resource {
+    name: string;
+    description?: string;
+    image?: FileRef;
+    totalPlayerNumber: number;
+    teamPlayerNumber: number;
+    winPoints: number;
+    losePoints: number;
+}
+
+export interface Rank extends Resource {
+    name: string;
+    description?: string;
+    image?: FileRef;
+    minPoints: number;
+    maxPoints: number;
+    createdDate: string;
+    editedDate?: string;
+}
+
+export interface PlayerSummary extends Resource {
+    firstName?: string;
+    lastName?: string;
+    nickname: string;
+    avatar?: FileRef;
+}
+
+export interface Player extends PlayerSummary {
+    archived: boolean;
+    createdDate: string;
+    editedTime?: string;
+}
+
+export interface PlayerStats {
+    id: string;
+    mode: Pick<GameMatchMode, '@id' | 'id' | 'name'>;
+    rank?: Pick<Rank, 'id' | 'name' | 'image' | 'minPoints' | 'maxPoints'>;
+    currentPoints: number;
+    minPoints: number;
+    maxPoints: number;
+    wins: number;
+    losses: number;
+}
+
+export interface PlayerDetail extends Player {
+    playerStats: PlayerStats[];
+}
+
+export interface GameMatch extends Resource {
+    winners: PlayerSummary[];
+    losers: PlayerSummary[];
+    scoreWinners: number;
+    scoreLosers: number;
+    playedDate: string;
+    mode: Pick<GameMatchMode, '@id' | 'id' | 'name' | 'image' | 'teamPlayerNumber'>;
+    regulation?: Pick<Regulation, '@id' | 'id' | 'name'>;
+    createdDate: string;
+    createdBy?: string;
+}
+
+export interface LeaderboardRow {
+    position: number;
+    player: {
+        id: string;
+        firstName: string | null;
+        lastName: string | null;
+        nickname: string | null;
+        avatar: FileRef | null;
+    };
+    points: {
+        currentPoints: number;
+        minPoints: number;
+        maxPoints: number;
+    };
+    wins: number;
+    losses: number;
+    matches: number;
+    rank: { id: string; name: string; image: FileRef | null } | null;
+}
+
+export interface Rule extends Resource {
+    name: string;
+    description?: string;
+    isAllowed: boolean;
+}
+
+export interface Regulation extends Resource {
+    name: string;
+    description?: string;
+    rules: Rule[];
+}
+
+export interface AccessCode extends Resource {
+    label: string;
+    active: boolean;
+    expiresAt?: string;
+    lastUsedAt?: string;
+    createdDate: string;
+    editedDate?: string;
+    code?: string;
+}
+
+export interface TokenResponse {
+    token: string;
+}
+
+export interface Me {
+    name: string | null;
+    roles: string[];
+    isAdmin: boolean;
+}
+
+export interface GameMatchInput {
+    mode: Iri;
+    winners: Iri[];
+    losers: Iri[];
+    scoreWinners: number;
+    scoreLosers: number;
+    playedDate?: string;
+    regulation?: Iri | null;
+}
+
+export interface PlayerInput {
+    nickname?: string;
+    firstName?: string | null;
+    lastName?: string | null;
+    archived?: boolean;
+}
+
+export interface GameMatchModeInput {
+    name?: string;
+    description?: string | null;
+    teamPlayerNumber?: number;
+    winPoints?: number;
+    losePoints?: number;
+}
+
+export interface RankInput {
+    name?: string;
+    description?: string | null;
+    minPoints?: number;
+    maxPoints?: number;
+}
+
+export interface AccessCodeInput {
+    label?: string;
+    code?: string;
+    active?: boolean;
+    expiresAt?: string | null;
+}
+
+export type ImageTarget = 'player' | 'mode' | 'rank';
