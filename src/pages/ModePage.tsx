@@ -1,11 +1,52 @@
-import { useParams } from 'react-router-dom';
-import Avatar from '../components/Avatar';
-import ImageUploader from '../components/ImageUploader';
-import MatchCard from '../components/MatchCard';
-import { ErrorMessage, PageLoader } from '../components/PageState';
-import { useGetLeaderboardQuery, useGetModeQuery } from '../api/modesApi';
+import { ArrowLeft, Trophy } from 'lucide-react';
+import { Link, useParams } from 'react-router-dom';
+import { useGetLeaderboardQuery, useGetModeQuery, useGetModesQuery } from '../api/modesApi';
 import { useGetMatchesQuery } from '../api/matchesApi';
+import ImageUploader from '../components/ImageUploader';
+import Podium from '../components/leaderboard/Podium';
+import StandingsList from '../components/leaderboard/StandingsList';
+import MatchList from '../components/match/MatchList';
+import Avatar from '../components/ui/Avatar';
+import Button from '../components/ui/Button';
+import SectionHeading from '../components/ui/SectionHeading';
+import { PageSkeleton, SkeletonList } from '../components/ui/Skeleton';
+import { EmptyState, ErrorState } from '../components/ui/States';
 import { useSession } from '../store';
+import { cn } from '../utils/cn';
+import { formatDelta } from '../utils/format';
+
+function ModeSwitcher({ currentId }: { currentId: string }) {
+    const { data } = useGetModesQuery();
+    if (!data || data.member.length < 2) {
+        return null;
+    }
+
+    return (
+        <nav
+            aria-label="Modes de jeu"
+            className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 tablet:mx-0 tablet:px-0"
+        >
+            {data.member.map((mode) => {
+                const active = mode.id === currentId;
+                return (
+                    <Link
+                        key={mode.id}
+                        to={`/modes/${mode.id}`}
+                        aria-current={active ? 'page' : undefined}
+                        className={cn(
+                            'inline-flex h-11 shrink-0 items-center rounded-sm border px-5 font-display text-sm font-semibold tracking-[0.06em] uppercase transition-colors duration-(--duration-ui)',
+                            active
+                                ? 'border-lime bg-lime text-on-accent'
+                                : 'border-line-strong text-secondary hover:border-secondary hover:text-ink'
+                        )}
+                    >
+                        {mode.name}
+                    </Link>
+                );
+            })}
+        </nav>
+    );
+}
 
 export default function ModePage() {
     const { id = '' } = useParams<{ id: string }>();
@@ -14,95 +55,142 @@ export default function ModePage() {
     const leaderboard = useGetLeaderboardQuery(id);
     const matches = useGetMatchesQuery({ mode: id, itemsPerPage: 5 });
 
-    if (mode.isLoading || leaderboard.isLoading) {
-        return <PageLoader />;
+    if (mode.isLoading) {
+        return <PageSkeleton />;
     }
     if (!mode.data) {
         return (
-            <ErrorMessage
-                error={mode.error ?? { status: 404, data: { detail: 'Mode introuvable.' } }}
-            />
+            <div className="flex flex-col items-start gap-4">
+                <ErrorState
+                    error={mode.error ?? { status: 404, data: { detail: 'Mode introuvable.' } }}
+                    className="self-stretch"
+                />
+                <Button to="/" icon={<ArrowLeft className="size-4" aria-hidden />}>
+                    Retour à l’accueil
+                </Button>
+            </div>
         );
     }
 
     const { data } = mode;
+    const rows = leaderboard.data ?? [];
 
     return (
-        <>
-            <section className="flex gap-3 p-1.5 rounded-lg bg-[#323645] items-center">
-                <Avatar filePath={data.image?.filePath} alt={data.name} size={70} />
-                <div className="w-full flex flex-col justify-center">
-                    <h1 className="text-white font-lexend font-bold text-3xl">{data.name}</h1>
-                    {data.description && (
-                        <p className="text-gray-400 font-lexend text-sm">{data.description}</p>
-                    )}
-                </div>
-                {session?.isAdmin && <ImageUploader target="mode" id={data.id} label="Image" />}
-            </section>
+        <div className="flex flex-col gap-10 tablet:gap-14">
+            <ModeSwitcher currentId={data.id} />
 
-            <section>
-                <p className="mb-1.5 font-lexend font-medium text-white">Détails du mode</p>
-                <p className="p-1.5 rounded-lg bg-[#323645] text-justify text-gray-400 font-lexend text-sm">
-                    <span className="font-semibold">{data.totalPlayerNumber} joueurs</span>, soit{' '}
-                    <span className="font-semibold">{data.teamPlayerNumber} par équipe</span>. Une
-                    victoire rapporte <span className="font-semibold">{data.winPoints} points</span>{' '}
-                    à chaque membre de l’équipe, une défaite{' '}
-                    <span className="font-semibold">{data.losePoints} points</span> (jamais sous 0).
-                </p>
-            </section>
-
-            <section>
-                <p className="mb-1.5 font-lexend font-medium text-white">
-                    Classement ({leaderboard.data?.length ?? 0})
-                </p>
-                <ErrorMessage error={leaderboard.error} />
-                <div className="flex flex-col gap-2">
-                    {leaderboard.data?.map((row) => (
-                        <div
-                            key={row.player.id}
-                            className="flex items-center gap-3 p-1.5 rounded-lg bg-[#323645]"
+            <header className="relative flex flex-col gap-8">
+                <div className="flex items-start justify-between gap-4">
+                    <div className="min-w-0">
+                        <p className="kicker flex items-center gap-2 text-lime">
+                            <Trophy className="size-3.5" aria-hidden />
+                            Classement
+                        </p>
+                        <h1
+                            className={cn(
+                                'mt-3 break-words uppercase',
+                                data.name.length <= 6 ? 'text-mega' : 'text-hero'
+                            )}
                         >
-                            <span className="w-6 text-center text-white font-lexend font-bold">
-                                {row.position}
-                            </span>
-                            <Avatar
-                                filePath={row.player.avatar?.filePath}
-                                alt={row.player.nickname ?? ''}
-                            />
-                            <div className="flex flex-col flex-1">
-                                <span className="text-white font-lexend font-medium">
-                                    {row.player.nickname}
-                                </span>
-                                <span className="text-gray-400 font-lexend text-xs">
-                                    {row.wins} V · {row.losses} D
-                                </span>
-                            </div>
-                            <div className="flex flex-col items-end">
-                                <span className="text-white font-lexend">
-                                    {row.points.currentPoints} pts
-                                </span>
-                                {row.rank && (
-                                    <span className="text-gray-400 font-lexend text-xs">
-                                        {row.rank.name}
-                                    </span>
-                                )}
-                            </div>
-                        </div>
-                    ))}
-                    {0 === leaderboard.data?.length && (
-                        <p className="text-gray-400 text-sm">Aucun match joué dans ce mode.</p>
+                            {data.name}
+                        </h1>
+                        {data.description && (
+                            <p className="mt-4 max-w-(--reading-max) text-secondary">
+                                {data.description}
+                            </p>
+                        )}
+                    </div>
+                    {data.image?.filePath && (
+                        <Avatar
+                            filePath={data.image.filePath}
+                            name={data.name}
+                            size={80}
+                            shape="square"
+                            decorative
+                            className="cut-corner"
+                        />
                     )}
                 </div>
-            </section>
 
-            <section>
-                <p className="mb-1.5 font-lexend font-medium text-white">Derniers matchs</p>
-                <div className="flex flex-col gap-3">
-                    {matches.data?.member.map((match) => (
-                        <MatchCard key={match.id} match={match} />
-                    ))}
+                <dl className="grid grid-cols-3 divide-x divide-line border-y border-line">
+                    <div className="flex flex-col gap-1 py-4 pr-3">
+                        <dt className="kicker order-2 text-muted">Par équipe</dt>
+                        <dd className="numeral order-1 text-3xl tablet:text-4xl">
+                            {data.teamPlayerNumber}
+                        </dd>
+                    </div>
+                    <div className="flex flex-col gap-1 px-3 py-4 tablet:px-5">
+                        <dt className="kicker order-2 text-muted">Victoire</dt>
+                        <dd className="numeral order-1 text-3xl text-lime tablet:text-4xl">
+                            {formatDelta(data.winPoints)}
+                        </dd>
+                    </div>
+                    <div className="flex flex-col gap-1 py-4 pl-3 tablet:pl-5">
+                        <dt className="kicker order-2 text-muted">Défaite</dt>
+                        <dd className="numeral order-1 text-3xl text-danger tablet:text-4xl">
+                            {formatDelta(data.losePoints)}
+                        </dd>
+                    </div>
+                </dl>
+                <div className="-mt-4 flex flex-col gap-4 tablet:flex-row tablet:items-center tablet:justify-between">
+                    <p className="text-sm text-muted">
+                        {data.totalPlayerNumber} joueurs par match. Points attribués à chaque membre
+                        de l’équipe, jamais sous 0.
+                    </p>
+                    {session?.isAdmin && (
+                        <ImageUploader target="mode" id={data.id} label="Image du mode" />
+                    )}
                 </div>
-            </section>
-        </>
+            </header>
+
+            <div className="flex flex-col gap-12 tablet:gap-14">
+                <section aria-labelledby="standings-title">
+                    <SectionHeading
+                        index="01"
+                        kicker={`${rows.length} joueur${rows.length > 1 ? 's' : ''} classé${rows.length > 1 ? 's' : ''}`}
+                        title="Classement"
+                        id="standings-title"
+                    />
+                    {leaderboard.isLoading ? (
+                        <SkeletonList rows={6} />
+                    ) : leaderboard.error ? (
+                        <ErrorState error={leaderboard.error} onRetry={leaderboard.refetch} />
+                    ) : rows.length ? (
+                        <div className="flex flex-col gap-8">
+                            <Podium rows={rows} />
+                            <StandingsList rows={rows} from={Math.min(3, rows.length)} />
+                        </div>
+                    ) : (
+                        <EmptyState
+                            icon={<Trophy />}
+                            title="Classement vide"
+                            text="Aucun match joué dans ce mode."
+                            action={
+                                session?.isMember && (
+                                    <Button to="/matches/new" variant="primary">
+                                        Saisir un match
+                                    </Button>
+                                )
+                            }
+                        />
+                    )}
+                </section>
+
+                <section aria-labelledby="mode-matches-title">
+                    <SectionHeading
+                        index="02"
+                        kicker={data.name}
+                        title="Derniers matchs"
+                        id="mode-matches-title"
+                    />
+                    <MatchList
+                        query={matches}
+                        showMode={false}
+                        className="desktop:grid desktop:grid-cols-2"
+                        emptyText="Aucun match joué dans ce mode."
+                    />
+                </section>
+            </div>
+        </div>
     );
 }
