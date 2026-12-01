@@ -8,6 +8,7 @@ import FieldIllustration from '../components/illustrations/FieldIllustration';
 import MatchList from '../components/match/MatchList';
 import Avatar from '../components/ui/Avatar';
 import Button from '../components/ui/Button';
+import FitText from '../components/ui/FitText';
 import RankBadge, { TierTicks } from '../components/ui/RankBadge';
 import SectionHeading from '../components/ui/SectionHeading';
 import { Skeleton, SkeletonList } from '../components/ui/Skeleton';
@@ -115,19 +116,14 @@ function Hero() {
 function ModeLeader({ mode }: { mode: GameMatchMode }) {
     const leaderboard = useGetLeaderboardQuery(mode.id);
     const leader = leaderboard.data?.[0];
-    const shortName = mode.name.length <= 4;
-
     return (
         <li className="group relative grid min-h-40 grid-cols-[5.5rem_minmax(0,1fr)] overflow-hidden rounded-sm border border-line bg-graphite transition-colors duration-(--duration-ui) hover:border-lime/60 tablet:grid-cols-[7rem_minmax(0,1fr)]">
             <div className="stripes relative flex items-center justify-center border-r border-line bg-elevated px-2">
-                <span
-                    className={cn(
-                        'numeral text-center leading-none break-words uppercase',
-                        shortName ? 'text-4xl tablet:text-5xl' : 'text-lg'
-                    )}
-                >
-                    {mode.name}
-                </span>
+                <FitText
+                    text={mode.name}
+                    minSize={0.625}
+                    className="numeral w-full text-center text-4xl leading-none uppercase tablet:text-5xl"
+                />
             </div>
             <div className="flex min-w-0 flex-col gap-3 p-4 tablet:p-5">
                 <div className="flex items-start justify-between gap-3">

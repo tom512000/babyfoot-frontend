@@ -8,6 +8,7 @@ import MatchList from '../components/match/MatchList';
 import Avatar from '../components/ui/Avatar';
 import Badge from '../components/ui/Badge';
 import Button from '../components/ui/Button';
+import FitText from '../components/ui/FitText';
 import { RangeMeter, RatioBar } from '../components/ui/Meter';
 import RankBadge from '../components/ui/RankBadge';
 import SectionHeading from '../components/ui/SectionHeading';
@@ -16,7 +17,6 @@ import Stat from '../components/ui/Stat';
 import { EmptyState, ErrorState } from '../components/ui/States';
 import { useSession } from '../store';
 import type { PlayerStats } from '../types/api';
-import { cn } from '../utils/cn';
 import { formatPoints, realName, winRate } from '../utils/format';
 
 function ModeStats({ stats }: { stats: PlayerStats }) {
@@ -142,16 +142,11 @@ export default function PlayerPage() {
                             </p>
                             {data.archived && <Badge>Archivé</Badge>}
                         </div>
-                        <h1
-                            className={cn(
-                                'mt-2 break-words uppercase',
-                                data.nickname.length <= 10
-                                    ? 'text-title tablet:text-hero'
-                                    : 'text-title'
-                            )}
-                        >
-                            {data.nickname}
-                        </h1>
+                        <FitText
+                            as="h1"
+                            text={data.nickname}
+                            className="mt-2 text-title uppercase tablet:text-hero"
+                        />
                         {fullName && <p className="mt-2 text-secondary">{fullName}</p>}
                     </div>
                     {session?.isMember && (

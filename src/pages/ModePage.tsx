@@ -9,6 +9,7 @@ import StandingsList from '../components/leaderboard/StandingsList';
 import MatchList from '../components/match/MatchList';
 import Avatar from '../components/ui/Avatar';
 import Button from '../components/ui/Button';
+import FitText from '../components/ui/FitText';
 import SectionHeading from '../components/ui/SectionHeading';
 import { PageSkeleton, SkeletonList } from '../components/ui/Skeleton';
 import { EmptyState, ErrorState } from '../components/ui/States';
@@ -86,19 +87,19 @@ export default function ModePage() {
 
             <header className="relative flex flex-col gap-8">
                 <div className="flex items-start justify-between gap-4">
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                         <p className="kicker flex items-center gap-2 text-lime">
                             <Trophy className="size-3.5" aria-hidden />
                             Classement
                         </p>
-                        <h1
+                        <FitText
+                            as="h1"
+                            text={data.name}
                             className={cn(
-                                'mt-3 break-words uppercase',
+                                'mt-3 uppercase',
                                 data.name.length <= 6 ? 'text-mega' : 'text-hero'
                             )}
-                        >
-                            {data.name}
-                        </h1>
+                        />
                         {data.description && (
                             <p className="mt-4 max-w-(--reading-max) text-secondary">
                                 {data.description}
