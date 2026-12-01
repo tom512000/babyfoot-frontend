@@ -8,8 +8,11 @@ import {
 import { API_URL } from '../config';
 import { logout, selectToken } from '../store/authSlice';
 
+const JSON_CONTENT_TYPE = /^application\/(?:[\w.-]+\+)?json(?:;|$)/;
+
 const rawBaseQuery = fetchBaseQuery({
     baseUrl: API_URL,
+    isJsonContentType: (headers) => JSON_CONTENT_TYPE.test(headers.get('Content-Type') ?? ''),
     prepareHeaders: (headers, { getState }) => {
         const token = selectToken(getState() as Parameters<typeof selectToken>[0]);
         if (token) {
