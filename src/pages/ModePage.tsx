@@ -2,6 +2,7 @@ import { ArrowLeft, Trophy } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { useGetLeaderboardQuery, useGetModeQuery, useGetModesQuery } from '../api/modesApi';
 import { useGetMatchesQuery } from '../api/matchesApi';
+import { isNotFound } from '../api/errors';
 import ImageUploader from '../components/ImageUploader';
 import Podium from '../components/leaderboard/Podium';
 import StandingsList from '../components/leaderboard/StandingsList';
@@ -62,7 +63,11 @@ export default function ModePage() {
         return (
             <div className="flex flex-col items-start gap-4">
                 <ErrorState
-                    error={mode.error ?? { status: 404, data: { detail: 'Mode introuvable.' } }}
+                    error={
+                        mode.error && !isNotFound(mode.error)
+                            ? mode.error
+                            : { status: 404, data: { detail: 'Mode introuvable.' } }
+                    }
                     className="self-stretch"
                 />
                 <Button to="/" icon={<ArrowLeft className="size-4" aria-hidden />}>

@@ -25,6 +25,10 @@ function bodyOf(error: unknown): ApiErrorBody | null {
     return error.data as ApiErrorBody;
 }
 
+export function isNotFound(error: unknown): boolean {
+    return isFetchError(error) && 404 === error.status;
+}
+
 export function getViolations(error: unknown): Violation[] {
     return bodyOf(error)?.violations ?? [];
 }

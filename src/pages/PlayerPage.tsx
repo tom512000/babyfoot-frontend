@@ -2,6 +2,7 @@ import { ArrowLeft, BarChart3, UserRound } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { useGetPlayerQuery } from '../api/playersApi';
 import { useGetMatchesQuery } from '../api/matchesApi';
+import { isNotFound } from '../api/errors';
 import ImageUploader from '../components/ImageUploader';
 import MatchList from '../components/match/MatchList';
 import Avatar from '../components/ui/Avatar';
@@ -84,7 +85,11 @@ export default function PlayerPage() {
         return (
             <div className="flex flex-col items-start gap-4">
                 <ErrorState
-                    error={player.error ?? { status: 404, data: { detail: 'Joueur introuvable.' } }}
+                    error={
+                        player.error && !isNotFound(player.error)
+                            ? player.error
+                            : { status: 404, data: { detail: 'Joueur introuvable.' } }
+                    }
                     className="self-stretch"
                 />
                 <Button to="/players" icon={<ArrowLeft className="size-4" aria-hidden />}>
