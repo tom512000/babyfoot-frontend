@@ -1,0 +1,100 @@
+@theme {
+    --color-*: initial;
+    --color-transparent: transparent;
+    --color-pitch: #090b0a;
+    --color-graphite: #141816;
+    --color-elevated: #202622;
+    --color-hover: #252d27;
+    --color-lime: #b7f34a;
+    --color-lime-hover: #c8ff69;
+    --color-lime-muted: #34451f;
+    --color-ink: #f3f5f2;
+    --color-secondary: #a7b0a9;
+    --color-muted: #858d87;
+    --color-success: #36c98f;
+    --color-danger: #f05252;
+    --color-warning: #f2b84b;
+    --color-line: #303a31;
+    --color-line-strong: #424a44;
+    --color-on-accent: #090b0a;
+    --color-scrim: rgb(9 11 10 / 0.72);
+
+    --font-*: initial;
+    --font-display: 'Space Grotesk Variable', 'Space Grotesk', system-ui, sans-serif;
+    --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+    --text-label: 0.6875rem;
+    --text-label--line-height: 1rem;
+    --text-label--letter-spacing: 0.14em;
+    --text-title: clamp(2rem, 9vw, 3.5rem);
+    --text-title--line-height: 0.95;
+    --text-title--letter-spacing: -0.03em;
+    --text-hero: clamp(3rem, 15vw, 7rem);
+    --text-hero--line-height: 0.86;
+    --text-hero--letter-spacing: -0.045em;
+    --text-mega: clamp(4.5rem, 26vw, 11rem);
+    --text-mega--line-height: 0.8;
+    --text-mega--letter-spacing: -0.06em;
+
+    --radius-*: initial;
+    --radius-xs: 2px;
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 14px;
+    --radius-full: 9999px;
+
+    --shadow-*: initial;
+    --shadow-raised: inset 0 1px 0 rgb(243 245 242 / 0.04), 0 12px 28px -16px rgb(0 0 0 / 0.9);
+    --shadow-overlay: 0 28px 72px -18px rgb(0 0 0 / 0.95);
+    --shadow-glow: 0 0 0 1px var(--color-lime), 0 10px 36px -10px rgb(183 243 74 / 0.4);
+
+    --breakpoint-*: initial;
+    --breakpoint-tablet: 48rem;
+    --breakpoint-laptop: 64rem;
+    --breakpoint-desktop: 90rem;
+
+    --ease-sport: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+    --animate-rise: rise var(--duration-data) var(--ease-sport) both;
+    --animate-shimmer: shimmer 1.4s linear infinite;
+
+    @keyframes rise {
+        from {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+
+    @keyframes shimmer {
+        from {
+            background-position: -200% 0;
+        }
+        to {
+            background-position: 200% 0;
+        }
+    }
+}
+
+:root {
+    --duration-press: 140ms;
+    --duration-ui: 200ms;
+    --duration-modal: 220ms;
+    --duration-data: 400ms;
+
+    --focus-ring-width: 2px;
+    --focus-ring-offset: 3px;
+    --focus-ring-color: var(--color-lime);
+
+    --touch-min: 2.75rem;
+    --touch-primary: 3rem;
+
+    --topbar-height: 3.5rem;
+    --bottomnav-height: 4.5rem;
+    --sidebar-width: 16.5rem;
+    --content-max: 76rem;
+    --reading-max: 40rem;
+}
