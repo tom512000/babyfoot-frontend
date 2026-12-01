@@ -24,11 +24,19 @@ window.__ENV__ = { API_URL: 'http://localhost:8000' };
 | `src/api/` | endpoints RTK Query par ressource, gestion du jeton et des erreurs |
 | `src/store/` | store Redux et session (déduite du jeton JWT) |
 | `src/types/api.ts` | types des réponses de l'API |
+| `src/styles/tokens.css` | design tokens (couleurs, typo, rayons, ombres, breakpoints, motion) exposés en utilitaires Tailwind |
+| `src/design/` | mêmes tokens côté TypeScript et thème antd |
+| `src/components/ui/` | composants de base (boutons, badges, avatars, stats, états vides/erreur, skeletons) |
+| `src/components/layout/` | coquille : barre basse mobile, sidebar à partir de 1024 px |
 | `src/components/`, `src/pages/` | interface |
+
+## Direction artistique
+
+Thème sombre unique « Bold Competition » : Space Grotesk pour les titres et chiffres, Inter pour l'interface, accent vert électrique `#B7F34A` réservé aux actions et états actifs. Conception mobile-first, breakpoints `tablet` (768 px), `laptop` (1024 px) et `desktop` (1440 px). Les styles antd sont placés dans une couche CSS `antd` sous les utilitaires Tailwind : une classe utilitaire l'emporte toujours sur antd.
 
 ## Accès
 
-- Anonyme : consultation (modes, rangs, matchs, classements).
+- Anonyme : consultation (modes, rangs, matchs, classements, profils joueurs).
 - Membre : connexion avec le code d'accès partagé, création de joueurs et saisie de matchs.
 - Admin : identifiant + mot de passe, archivage et suppression de joueurs, images des modes.
 
