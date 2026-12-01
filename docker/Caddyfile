@@ -1,0 +1,39 @@
+{
+	admin off
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
+
+{$SITE_ADDRESS::80} {
+	encode zstd gzip
+
+	@backend path /api /api/* /uploads/* /bundles/*
+	handle @backend {
+		reverse_proxy api:80
+	}
+
+	handle /assets/* {
+		root * /srv
+		header Cache-Control "no-store"
+		header Cache-Control "public, max-age=31536000, immutable" {
+			match status 2xx 304
+		}
+		file_server
+	}
+
+	handle {
+		root * /srv
+		header Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+
+	header {
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "DENY"
+		Strict-Transport-Security "max-age=15768000"
+		-Server
+	}
+}
