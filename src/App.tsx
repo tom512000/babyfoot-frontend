@@ -5,6 +5,7 @@ import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import ModePage from './pages/ModePage';
 import NewMatchPage from './pages/NewMatchPage';
+import PlayerPage from './pages/PlayerPage';
 import PlayersPage from './pages/PlayersPage';
 
 export default function App() {
@@ -14,6 +15,7 @@ export default function App() {
                 <Route index element={<HomePage />} />
                 <Route path="modes/:id" element={<ModePage />} />
                 <Route path="players" element={<PlayersPage />} />
+                <Route path="players/:id" element={<PlayerPage />} />
                 <Route path="login" element={<LoginPage />} />
                 <Route
                     path="matches/new"
