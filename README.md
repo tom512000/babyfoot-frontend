@@ -17,6 +17,10 @@ L'adresse de l'API se règle dans `public/env.js` (lu au chargement de la page, 
 window.__ENV__ = { API_URL: 'http://localhost:8000' };
 ```
 
+## Production
+
+`docker/Dockerfile.prod` construit le front et le sert avec Caddy (`docker/Caddyfile`), qui relaie aussi `/api` vers l'API : front et API partagent la même origine, et `env.js` y vaut `API_URL: ''`. L'image est construite par la stack de production de [babyfoot-api](../babyfoot-api#mise-en-production), qui attend ce dépôt cloné à côté du sien. Déployer : `git push origin main:prod`.
+
 ## Organisation
 
 | Dossier | Rôle |
