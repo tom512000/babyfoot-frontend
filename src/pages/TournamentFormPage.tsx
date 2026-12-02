@@ -178,7 +178,12 @@ export default function TournamentFormPage() {
                         className="font-display font-semibold uppercase"
                     />
                 </Form.Item>
-                <Form.Item name="format" label="Format" rules={[{ required: true }]}>
+                <Form.Item
+                    name="format"
+                    label="Format"
+                    extra={FORMATS.find((item) => item.value === format)?.hint}
+                    rules={[{ required: true }]}
+                >
                     <Select
                         size="large"
                         disabled={locked}

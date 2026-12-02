@@ -7,11 +7,36 @@ import type {
     TournamentStatus,
 } from '../types/api';
 
-export const FORMATS: Array<{ value: TournamentFormat; label: string; available: boolean }> = [
-    { value: 'single_elimination', label: 'Élimination directe', available: true },
-    { value: 'round_robin', label: 'Championnat', available: true },
-    { value: 'groups_knockout', label: 'Poules + phase finale', available: true },
-    { value: 'double_elimination', label: 'Double élimination', available: true },
+export const FORMATS: Array<{
+    value: TournamentFormat;
+    label: string;
+    hint: string;
+    available: boolean;
+}> = [
+    {
+        value: 'single_elimination',
+        label: 'Élimination directe',
+        hint: 'Un tableau à élimination : le perdant de chaque rencontre est éliminé.',
+        available: true,
+    },
+    {
+        value: 'round_robin',
+        label: 'Championnat',
+        hint: 'Chaque équipe affronte toutes les autres, le classement désigne le vainqueur.',
+        available: true,
+    },
+    {
+        value: 'groups_knockout',
+        label: 'Poules + phase finale',
+        hint: 'Des poules en championnat, puis les meilleurs de chaque poule s’affrontent en élimination directe.',
+        available: true,
+    },
+    {
+        value: 'double_elimination',
+        label: 'Double élimination',
+        hint: 'Il faut perdre deux fois pour être éliminé : une première défaite envoie au tableau des perdants.',
+        available: true,
+    },
 ];
 
 export const TEAM_FORMATIONS: Array<{ value: TeamFormation; label: string; hint: string }> = [
