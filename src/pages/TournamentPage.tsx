@@ -77,6 +77,12 @@ export default function TournamentPage() {
     const winner = board.winner ? teams.get(board.winner) : undefined;
     const league = 'round_robin' === data.format;
     const groups = 'groups_knockout' === data.format;
+    const double = 'double_elimination' === data.format;
+    const losersRounds = Math.max(
+        0,
+        ...board.matches.filter((match) => 'losers' === match.stage).map((match) => match.round)
+    );
+    const grandFinal = board.matches.find((match) => 'grand_final' === match.stage);
     const card = (match: BracketMatch) => (
         <EncounterCard
             match={match}
@@ -304,9 +310,19 @@ export default function TournamentPage() {
                                     ? 'Championnat'
                                     : groups
                                       ? 'Croisement des poules'
-                                      : 'Élimination directe'
+                                      : double
+                                        ? 'Double élimination'
+                                        : 'Élimination directe'
                             }
-                            title={league ? 'Classement' : groups ? 'Phase finale' : 'Tableau'}
+                            title={
+                                league
+                                    ? 'Classement'
+                                    : groups
+                                      ? 'Phase finale'
+                                      : double
+                                        ? 'Tableau principal'
+                                        : 'Tableau'
+                            }
                             id="board-title"
                         />
                         {league ? (
@@ -350,16 +366,52 @@ export default function TournamentPage() {
                                 canReset={canReset}
                                 onPlay={setPlaying}
                                 onReset={onReset}
+                                roundName={double ? (round) => `Tour ${round}` : undefined}
                             />
                         )}
                     </section>
+                    {double && (
+                        <section aria-labelledby="losers-title" className="min-w-0">
+                            <SectionHeading
+                                index="02"
+                                kicker="Une défaite, une seconde chance"
+                                title="Tableau des perdants"
+                                id="losers-title"
+                            />
+                            <BracketView
+                                matches={board.matches}
+                                teams={teams}
+                                bestOf={data.bestOf}
+                                canPlay={canPlay}
+                                canReset={canReset}
+                                onPlay={setPlaying}
+                                onReset={onReset}
+                                stage="losers"
+                                label="Tableau des perdants"
+                                roundName={(round) =>
+                                    round === losersRounds ? 'Finale des perdants' : `Tour ${round}`
+                                }
+                            />
+                        </section>
+                    )}
+                    {double && grandFinal && (
+                        <section aria-labelledby="grand-final-title" className="min-w-0">
+                            <SectionHeading
+                                index="03"
+                                kicker="Vainqueur du tableau principal contre vainqueur des perdants"
+                                title="Grande finale"
+                                id="grand-final-title"
+                            />
+                            <div className="max-w-md">{card(grandFinal)}</div>
+                        </section>
+                    )}
                 </>
             )}
 
             {!draft && (
                 <section aria-labelledby="games-title">
                     <SectionHeading
-                        index={groups ? '03' : '02'}
+                        index={groups ? '03' : double ? '04' : '02'}
                         kicker="Historique"
                         title="Manches jouées"
                         id="games-title"

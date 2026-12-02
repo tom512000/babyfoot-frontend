@@ -133,7 +133,9 @@ export default function TournamentFormPage() {
                               description: values.description ?? null,
                               regulation: values.regulation ?? null,
                               thirdPlaceMatch:
-                                  'round_robin' !== values.format && values.thirdPlaceMatch,
+                                  ('single_elimination' === values.format ||
+                                      'groups_knockout' === values.format) &&
+                                  values.thirdPlaceMatch,
                               groupCount:
                                   'groups_knockout' === values.format ? values.groupCount : null,
                               qualifiersPerGroup:

@@ -11,7 +11,7 @@ export const FORMATS: Array<{ value: TournamentFormat; label: string; available:
     { value: 'single_elimination', label: 'Élimination directe', available: true },
     { value: 'round_robin', label: 'Championnat', available: true },
     { value: 'groups_knockout', label: 'Poules + phase finale', available: true },
-    { value: 'double_elimination', label: 'Double élimination', available: false },
+    { value: 'double_elimination', label: 'Double élimination', available: true },
 ];
 
 export const TEAM_FORMATIONS: Array<{ value: TeamFormation; label: string; hint: string }> = [

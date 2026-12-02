@@ -10,6 +10,9 @@ interface BracketViewProps {
     canReset: (match: BracketMatch) => boolean;
     onPlay: (match: BracketMatch) => void;
     onReset: (match: BracketMatch) => void;
+    stage?: 'main' | 'losers';
+    label?: string;
+    roundName?: (round: number, rounds: number) => string;
 }
 
 export default function BracketView({
@@ -20,9 +23,13 @@ export default function BracketView({
     canReset,
     onPlay,
     onReset,
+    stage = 'main',
+    label = 'Tableau du tournoi',
+    roundName = roundLabel,
 }: BracketViewProps) {
-    const rounds = byRound(matches.filter((match) => 'main' === match.stage));
-    const third = matches.find((match) => 'third_place' === match.stage);
+    const rounds = byRound(matches.filter((match) => stage === match.stage));
+    const third =
+        'main' === stage ? matches.find((match) => 'third_place' === match.stage) : undefined;
     const card = (match: BracketMatch) => (
         <EncounterCard
             key={match.id}
@@ -39,7 +46,7 @@ export default function BracketView({
     return (
         <div
             role="region"
-            aria-label="Tableau du tournoi"
+            aria-label={label}
             tabIndex={0}
             className="scrollbar-none -mx-4 snap-x snap-mandatory overflow-x-auto px-4 pb-2 tablet:mx-0 tablet:px-0"
         >
@@ -50,7 +57,7 @@ export default function BracketView({
                             <span className="numeral text-lime">
                                 {String(index + 1).padStart(2, '0')}
                             </span>
-                            {roundLabel(round[0].round, rounds.length)}
+                            {roundName(round[0].round, rounds.length)}
                         </h3>
                         <ul className="flex flex-1 flex-col justify-around gap-3">
                             {round.map((match) => (
