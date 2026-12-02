@@ -32,6 +32,7 @@ window.__ENV__ = { API_URL: 'http://localhost:8000' };
 | `src/design/` | mêmes tokens côté TypeScript et thème antd |
 | `src/components/ui/` | composants de base (boutons, badges, avatars, stats, états vides/erreur, skeletons) |
 | `src/components/layout/` | coquille : barre basse mobile, sidebar à partir de 1024 px |
+| `src/components/tournament/` | tournois : tableau, classement, rencontres, saisie des manches, équipes |
 | `src/components/`, `src/pages/` | interface |
 
 ## Direction artistique
