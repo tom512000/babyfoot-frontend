@@ -1,9 +1,10 @@
-import { ArrowRight, KeyRound, Plus, Trophy } from 'lucide-react';
+import { ArrowRight, KeyRound, Plus, Swords, Trophy } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useGetLeaderboardQuery, useGetModesQuery } from '../api/modesApi';
 import { useGetRanksQuery } from '../api/ranksApi';
 import { useGetMatchesQuery } from '../api/matchesApi';
 import { useGetPlayersQuery } from '../api/playersApi';
+import { useGetTournamentsQuery } from '../api/tournamentsApi';
 import FieldIllustration from '../components/illustrations/FieldIllustration';
 import MatchList from '../components/match/MatchList';
 import Avatar from '../components/ui/Avatar';
@@ -224,6 +225,40 @@ function RankLadder() {
     );
 }
 
+function LiveTournaments() {
+    const { data } = useGetTournamentsQuery();
+    const live = (data?.member ?? []).filter((tournament) => 'in_progress' === tournament.status);
+    if (!live.length) {
+        return null;
+    }
+
+    return (
+        <section aria-label="Tournois en cours" className="-mt-6 flex flex-col gap-2 laptop:-mt-10">
+            {live.map((tournament) => (
+                <Link
+                    key={tournament.id}
+                    to={`/tournaments/${tournament.id}`}
+                    className="group relative flex min-h-16 items-center gap-4 overflow-hidden rounded-sm border border-lime/50 bg-lime-muted/30 px-4 py-3 transition-colors duration-(--duration-ui) hover:bg-lime-muted/60"
+                >
+                    <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-lime" />
+                    <Swords className="size-6 shrink-0 text-lime" aria-hidden />
+                    <span className="min-w-0 flex-1">
+                        <span className="kicker block text-lime">Tournoi en cours</span>
+                        <span className="block truncate font-display text-lg font-bold uppercase">
+                            {tournament.name}
+                        </span>
+                    </span>
+                    <span className="kicker hidden items-center gap-2 text-ink tablet:flex">
+                        Voir le tableau
+                        <ArrowRight className="size-4" aria-hidden />
+                    </span>
+                    <ArrowRight className="size-5 text-lime tablet:hidden" aria-hidden />
+                </Link>
+            ))}
+        </section>
+    );
+}
+
 export default function HomePage() {
     const modes = useGetModesQuery();
     const matches = useGetMatchesQuery({ itemsPerPage: 5 });
@@ -231,6 +266,7 @@ export default function HomePage() {
     return (
         <div className="flex flex-col gap-14 laptop:gap-20">
             <Hero />
+            <LiveTournaments />
 
             <section aria-labelledby="leaders-title">
                 <SectionHeading index="01" kicker="Par mode" title="Leaders" id="leaders-title" />

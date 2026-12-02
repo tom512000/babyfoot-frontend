@@ -54,6 +54,8 @@ export const baseApi = createApi({
         'AccessCode',
         'Regulation',
         'Rule',
+        'Tournament',
+        'Bracket',
     ],
     endpoints: () => ({}),
 });

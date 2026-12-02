@@ -168,3 +168,112 @@ export interface AccessCodeInput {
 }
 
 export type ImageTarget = 'player' | 'mode' | 'rank';
+
+export type TournamentFormat =
+    | 'single_elimination'
+    | 'double_elimination'
+    | 'round_robin'
+    | 'groups_knockout';
+
+export type TeamFormation = 'seeded' | 'draw' | 'random';
+
+export type TournamentStatus = 'draft' | 'in_progress' | 'finished';
+
+export interface Tournament extends Resource {
+    name: string;
+    description?: string;
+    mode: Pick<GameMatchMode, '@id' | 'id' | 'name' | 'teamPlayerNumber'>;
+    regulation?: Pick<Regulation, '@id' | 'id' | 'name'>;
+    format: TournamentFormat;
+    teamFormation: TeamFormation;
+    countsForRanking: boolean;
+    bestOf: number;
+    thirdPlaceMatch: boolean;
+    groupCount?: number;
+    qualifiersPerGroup?: number;
+    status: TournamentStatus;
+    winner?: { '@id': Iri; id: string; name: string };
+    teamCount: number;
+    createdDate: string;
+    startedDate?: string;
+    finishedDate?: string;
+}
+
+export interface TournamentInput {
+    name?: string;
+    description?: string | null;
+    mode?: Iri;
+    regulation?: Iri | null;
+    format?: TournamentFormat;
+    teamFormation?: TeamFormation;
+    countsForRanking?: boolean;
+    bestOf?: number;
+    thirdPlaceMatch?: boolean;
+    participants?: Iri[];
+}
+
+export interface BracketPlayer {
+    id: string;
+    nickname: string;
+    firstName: string | null;
+    lastName: string | null;
+    archived: boolean;
+    avatar: FileRef | null;
+}
+
+export interface BracketTeam {
+    id: string;
+    name: string;
+    seed: number | null;
+    players: BracketPlayer[];
+}
+
+export type MatchSide = 'a' | 'b';
+
+export interface BracketGame {
+    id: string;
+    winner: MatchSide;
+    scoreWinners: number;
+    scoreLosers: number;
+    playedDate: string | null;
+}
+
+export interface BracketMatch {
+    id: string;
+    stage: 'league' | 'group' | 'main' | 'losers' | 'grand_final' | 'third_place';
+    round: number;
+    position: number;
+    status: 'pending' | 'ready' | 'played' | 'bye';
+    teamA: string | null;
+    teamB: string | null;
+    winner: string | null;
+    nextMatch: string | null;
+    wins: Record<MatchSide, number>;
+    games: BracketGame[];
+}
+
+export interface StandingRow {
+    team: string;
+    played: number;
+    wins: number;
+    losses: number;
+    goalsFor: number;
+    goalsAgainst: number;
+    goalDifference: number;
+}
+
+export interface Bracket {
+    id: string;
+    status: TournamentStatus;
+    winner: string | null;
+    teams: BracketTeam[];
+    participants: BracketPlayer[];
+    matches: BracketMatch[];
+    standings: StandingRow[];
+}
+
+export interface TournamentGameInput {
+    winner: MatchSide;
+    scoreWinners: number;
+    scoreLosers: number;
+}

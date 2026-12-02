@@ -4,6 +4,7 @@ import type { Collection, GameMatch, GameMatchInput } from '../types/api';
 export interface MatchFilters {
     mode?: string;
     player?: string;
+    tournament?: string;
     page?: number;
     itemsPerPage?: number;
 }

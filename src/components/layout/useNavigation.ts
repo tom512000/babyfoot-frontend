@@ -1,4 +1,4 @@
-import { House, Plus, Trophy, Users, type LucideIcon } from 'lucide-react';
+import { House, Plus, Swords, Trophy, Users, type LucideIcon } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import { useGetModesQuery } from '../../api/modesApi';
 import { useSession } from '../../store';
@@ -34,6 +34,13 @@ export function useNavigation(): NavItem[] {
             icon: Plus,
             active: pathname.startsWith('/matches'),
             primary: true,
+        },
+        {
+            key: 'tournaments',
+            label: 'Tournois',
+            to: '/tournaments',
+            icon: Swords,
+            active: pathname.startsWith('/tournaments'),
         },
         {
             key: 'players',
