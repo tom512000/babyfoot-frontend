@@ -1,4 +1,4 @@
-import { App, Form, Input, Segmented, Select, Switch } from 'antd';
+import { App, Form, Input, InputNumber, Segmented, Select, Switch } from 'antd';
 import { ArrowLeft, Save, Swords } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useGetRegulationsQuery } from '../api/adminApi';
@@ -26,6 +26,8 @@ interface TournamentForm {
     bestOf: number;
     countsForRanking: boolean;
     thirdPlaceMatch: boolean;
+    groupCount?: number;
+    qualifiersPerGroup?: number;
 }
 
 export default function TournamentFormPage() {
@@ -41,6 +43,8 @@ export default function TournamentFormPage() {
     const [updateTournament, updateState] = useUpdateTournamentMutation();
     const format = Form.useWatch('format', form);
     const formation = Form.useWatch('teamFormation', form);
+    const groups = 'groups_knockout' === format;
+    const knockout = groups || 'single_elimination' === format;
     const locked = editing && 'draft' !== tournament.data?.status;
     const error = createState.error ?? updateState.error;
 
@@ -71,6 +75,8 @@ export default function TournamentFormPage() {
               bestOf: current.bestOf,
               countsForRanking: current.countsForRanking,
               thirdPlaceMatch: current.thirdPlaceMatch,
+              groupCount: current.groupCount ?? 2,
+              qualifiersPerGroup: current.qualifiersPerGroup ?? 2,
           }
         : {
               mode: modes.data?.member[0]?.['@id'],
@@ -79,6 +85,8 @@ export default function TournamentFormPage() {
               bestOf: 1,
               countsForRanking: true,
               thirdPlaceMatch: false,
+              groupCount: 2,
+              qualifiersPerGroup: 2,
           };
 
     return (
@@ -125,7 +133,13 @@ export default function TournamentFormPage() {
                               description: values.description ?? null,
                               regulation: values.regulation ?? null,
                               thirdPlaceMatch:
-                                  'single_elimination' === values.format && values.thirdPlaceMatch,
+                                  'round_robin' !== values.format && values.thirdPlaceMatch,
+                              groupCount:
+                                  'groups_knockout' === values.format ? values.groupCount : null,
+                              qualifiersPerGroup:
+                                  'groups_knockout' === values.format
+                                      ? values.qualifiersPerGroup
+                                      : null,
                           };
                     try {
                         const saved = current
@@ -173,6 +187,44 @@ export default function TournamentFormPage() {
                         }))}
                     />
                 </Form.Item>
+                {groups && (
+                    <div className="grid gap-x-4 tablet:grid-cols-2">
+                        <Form.Item
+                            name="groupCount"
+                            label="Nombre de poules"
+                            rules={[{ required: true, message: 'Indiquez le nombre de poules.' }]}
+                        >
+                            <InputNumber
+                                size="large"
+                                min={1}
+                                max={16}
+                                precision={0}
+                                disabled={locked}
+                                className="w-full"
+                            />
+                        </Form.Item>
+                        <Form.Item
+                            name="qualifiersPerGroup"
+                            label="Qualifiés par poule"
+                            extra="Les premiers de chaque poule passent en phase finale, croisés : 1er A contre 2e B."
+                            rules={[
+                                {
+                                    required: true,
+                                    message: 'Indiquez le nombre de qualifiés par poule.',
+                                },
+                            ]}
+                        >
+                            <InputNumber
+                                size="large"
+                                min={1}
+                                max={8}
+                                precision={0}
+                                disabled={locked}
+                                className="w-full"
+                            />
+                        </Form.Item>
+                    </div>
+                )}
                 <Form.Item
                     name="teamFormation"
                     label="Formation des équipes"
@@ -225,7 +277,7 @@ export default function TournamentFormPage() {
                     >
                         <Switch />
                     </Form.Item>
-                    {'single_elimination' === format && (
+                    {knockout && (
                         <Form.Item
                             name="thirdPlaceMatch"
                             label="Match pour la 3e place"

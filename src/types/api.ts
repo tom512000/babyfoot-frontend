@@ -209,6 +209,8 @@ export interface TournamentInput {
     countsForRanking?: boolean;
     bestOf?: number;
     thirdPlaceMatch?: boolean;
+    groupCount?: number | null;
+    qualifiersPerGroup?: number | null;
     participants?: Iri[];
 }
 
@@ -225,6 +227,7 @@ export interface BracketTeam {
     id: string;
     name: string;
     seed: number | null;
+    group: number | null;
     players: BracketPlayer[];
 }
 
@@ -243,6 +246,8 @@ export interface BracketMatch {
     stage: 'league' | 'group' | 'main' | 'losers' | 'grand_final' | 'third_place';
     round: number;
     position: number;
+    group: number | null;
+    sources: Record<MatchSide, GroupSource | null>;
     status: 'pending' | 'ready' | 'played' | 'bye';
     teamA: string | null;
     teamB: string | null;
@@ -250,6 +255,18 @@ export interface BracketMatch {
     nextMatch: string | null;
     wins: Record<MatchSide, number>;
     games: BracketGame[];
+}
+
+export interface GroupSource {
+    group: number;
+    rank: number;
+}
+
+export interface GroupBoard {
+    number: number;
+    qualifiers: number;
+    complete: boolean;
+    standings: StandingRow[];
 }
 
 export interface StandingRow {
@@ -270,6 +287,7 @@ export interface Bracket {
     participants: BracketPlayer[];
     matches: BracketMatch[];
     standings: StandingRow[];
+    groups: GroupBoard[];
 }
 
 export interface TournamentGameInput {

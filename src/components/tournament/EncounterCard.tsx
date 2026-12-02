@@ -1,5 +1,6 @@
 import { Plus, RotateCcw } from 'lucide-react';
 import type { BracketMatch, BracketTeam, MatchSide } from '../../types/api';
+import { sourceLabel } from '../../utils/tournament';
 import { cn } from '../../utils/cn';
 import Avatar from '../ui/Avatar';
 import Button from '../ui/Button';
@@ -28,8 +29,10 @@ function TeamLine({
     won,
     decided,
     showWins,
+    placeholder,
 }: {
     team?: BracketTeam;
+    placeholder?: string;
     wins: number;
     won: boolean;
     decided: boolean;
@@ -72,7 +75,9 @@ function TeamLine({
                     </span>
                 </>
             ) : (
-                <span className="flex-1 text-sm text-muted italic">À déterminer</span>
+                <span className="flex-1 truncate text-sm text-muted italic">
+                    {placeholder ?? 'À déterminer'}
+                </span>
             )}
             {showWins && (
                 <span className={cn('numeral text-xl', won ? 'text-lime' : 'text-secondary')}>
@@ -100,7 +105,9 @@ export default function EncounterCard({
     const side = (id: string | null): MatchSide | null =>
         null === id ? null : id === match.teamA ? 'a' : 'b';
     const winnerSide = side(match.winner);
-    const summary = `${teamA?.name ?? 'À déterminer'} contre ${teamB?.name ?? (bye ? 'personne' : 'à déterminer')}`;
+    const placeholderA = sourceLabel(match.sources.a);
+    const placeholderB = sourceLabel(match.sources.b);
+    const summary = `${teamA?.name ?? placeholderA ?? 'À déterminer'} contre ${teamB?.name ?? (bye ? 'personne' : (placeholderB ?? 'à déterminer'))}`;
 
     return (
         <article
@@ -123,6 +130,7 @@ export default function EncounterCard({
             </header>
             <TeamLine
                 team={teamA}
+                placeholder={placeholderA}
                 wins={match.wins.a}
                 won={'a' === winnerSide}
                 decided={decided && !bye}
@@ -131,6 +139,7 @@ export default function EncounterCard({
             {!bye && (
                 <TeamLine
                     team={teamB}
+                    placeholder={placeholderB}
                     wins={match.wins.b}
                     won={'b' === winnerSide}
                     decided={decided}

@@ -1,5 +1,6 @@
 import type {
     BracketMatch,
+    GroupSource,
     BracketTeam,
     TeamFormation,
     TournamentFormat,
@@ -9,7 +10,7 @@ import type {
 export const FORMATS: Array<{ value: TournamentFormat; label: string; available: boolean }> = [
     { value: 'single_elimination', label: 'Élimination directe', available: true },
     { value: 'round_robin', label: 'Championnat', available: true },
-    { value: 'groups_knockout', label: 'Poules + phase finale', available: false },
+    { value: 'groups_knockout', label: 'Poules + phase finale', available: true },
     { value: 'double_elimination', label: 'Double élimination', available: false },
 ];
 
@@ -78,4 +79,15 @@ export function byRound(matches: BracketMatch[]): BracketMatch[][] {
 
 export function teamIndex(teams: BracketTeam[]): Map<string, BracketTeam> {
     return new Map(teams.map((team) => [team.id, team]));
+}
+
+export function groupName(group: number): string {
+    return String.fromCharCode(64 + group);
+}
+
+export function sourceLabel(source: GroupSource | null): string | undefined {
+    if (!source) {
+        return undefined;
+    }
+    return `${1 === source.rank ? '1er' : `${source.rank}e`} poule ${groupName(source.group)}`;
 }

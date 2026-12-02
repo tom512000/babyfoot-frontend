@@ -6,6 +6,7 @@ interface StandingsTableProps {
     rows: StandingRow[];
     teams: Map<string, BracketTeam>;
     finished: boolean;
+    qualifiers?: number;
 }
 
 const COLUMNS = [
@@ -15,7 +16,7 @@ const COLUMNS = [
     { key: 'goalsFor', label: 'BP', title: 'Buts marqués' },
 ] as const;
 
-export default function StandingsTable({ rows, teams, finished }: StandingsTableProps) {
+export default function StandingsTable({ rows, teams, finished, qualifiers }: StandingsTableProps) {
     return (
         <div className="overflow-x-auto rounded-sm border border-line">
             <table className="w-full min-w-md text-sm">
@@ -48,18 +49,26 @@ export default function StandingsTable({ rows, teams, finished }: StandingsTable
                 <tbody>
                     {rows.map((row, index) => {
                         const leader = 0 === index && finished;
+                        const qualified = undefined !== qualifiers && index < qualifiers;
                         return (
                             <tr
                                 key={row.team}
-                                className={cn('border-t border-line', leader && 'bg-lime-muted/40')}
+                                className={cn(
+                                    'border-t border-line',
+                                    leader && 'bg-lime-muted/40',
+                                    qualified && 'shadow-[inset_3px_0_0_var(--color-lime)]'
+                                )}
                             >
                                 <td
                                     className={cn(
                                         'numeral px-3 py-3 text-lg',
-                                        leader ? 'text-lime' : 'text-secondary'
+                                        leader || qualified ? 'text-lime' : 'text-secondary'
                                     )}
                                 >
                                     {index + 1}
+                                    {qualified && (
+                                        <span className="sr-only"> (place qualificative)</span>
+                                    )}
                                 </td>
                                 <th
                                     scope="row"

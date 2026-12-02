@@ -30,6 +30,7 @@ import {
     bestOfLabel,
     byRound,
     formatLabel,
+    groupName,
     teamFormationLabel,
     teamIndex,
 } from '../utils/tournament';
@@ -75,6 +76,18 @@ export default function TournamentPage() {
     const draft = 'draft' === data.status;
     const winner = board.winner ? teams.get(board.winner) : undefined;
     const league = 'round_robin' === data.format;
+    const groups = 'groups_knockout' === data.format;
+    const card = (match: BracketMatch) => (
+        <EncounterCard
+            match={match}
+            teams={teams}
+            bestOf={data.bestOf}
+            canPlay={canPlay(match)}
+            canReset={canReset(match)}
+            onPlay={setPlaying}
+            onReset={onReset}
+        />
+    );
     const canPlay = (match: BracketMatch) => Boolean(session?.isMember) && 'ready' === match.status;
     const canReset = (match: BracketMatch) =>
         Boolean(session?.isAdmin) && 'bye' !== match.status && match.games.length > 0;
@@ -234,63 +247,119 @@ export default function TournamentPage() {
                     />
                 </section>
             ) : (
-                <section aria-labelledby="board-title" className="min-w-0">
-                    <SectionHeading
-                        index="01"
-                        kicker={league ? 'Championnat' : 'Élimination directe'}
-                        title={league ? 'Classement' : 'Tableau'}
-                        id="board-title"
-                    />
-                    {league ? (
-                        <div className="flex flex-col gap-8">
-                            <StandingsTable
-                                rows={board.standings}
-                                teams={teams}
-                                finished={'finished' === data.status}
+                <>
+                    {groups && (
+                        <section aria-labelledby="groups-title" className="min-w-0">
+                            <SectionHeading
+                                index="01"
+                                kicker={`${board.groups.length} poules · ${data.qualifiersPerGroup ?? 0} qualifié(s) par poule`}
+                                title="Poules"
+                                id="groups-title"
                             />
-                            <div className="flex flex-col gap-6">
-                                {byRound(board.matches).map((round) => (
-                                    <div key={round[0].round} className="flex flex-col gap-3">
-                                        <h3 className="kicker text-secondary">
-                                            Journée {round[0].round}
-                                        </h3>
-                                        <ul className="grid gap-3 tablet:grid-cols-2 desktop:grid-cols-3">
-                                            {round.map((match) => (
-                                                <li key={match.id}>
-                                                    <EncounterCard
-                                                        match={match}
-                                                        teams={teams}
-                                                        bestOf={data.bestOf}
-                                                        canPlay={canPlay(match)}
-                                                        canReset={canReset(match)}
-                                                        onPlay={setPlaying}
-                                                        onReset={onReset}
-                                                    />
-                                                </li>
-                                            ))}
+                            <div className="grid gap-10 laptop:grid-cols-2">
+                                {board.groups.map((group) => (
+                                    <article
+                                        key={group.number}
+                                        aria-labelledby={`group-${group.number}`}
+                                        className="flex min-w-0 flex-col gap-3"
+                                    >
+                                        <header className="flex items-center justify-between gap-3">
+                                            <h3
+                                                id={`group-${group.number}`}
+                                                className="font-display text-2xl font-bold uppercase"
+                                            >
+                                                Poule {groupName(group.number)}
+                                            </h3>
+                                            <Badge tone={group.complete ? 'accent' : 'neutral'}>
+                                                {group.complete ? 'Terminée' : 'En cours'}
+                                            </Badge>
+                                        </header>
+                                        <StandingsTable
+                                            rows={group.standings}
+                                            teams={teams}
+                                            finished={false}
+                                            qualifiers={group.qualifiers}
+                                        />
+                                        <ul className="grid gap-2 tablet:grid-cols-2">
+                                            {board.matches
+                                                .filter(
+                                                    (match) =>
+                                                        'group' === match.stage &&
+                                                        group.number === match.group
+                                                )
+                                                .map((match) => (
+                                                    <li key={match.id}>{card(match)}</li>
+                                                ))}
                                         </ul>
-                                    </div>
+                                    </article>
                                 ))}
                             </div>
-                        </div>
-                    ) : (
-                        <BracketView
-                            matches={board.matches}
-                            teams={teams}
-                            bestOf={data.bestOf}
-                            canPlay={canPlay}
-                            canReset={canReset}
-                            onPlay={setPlaying}
-                            onReset={onReset}
-                        />
+                        </section>
                     )}
-                </section>
+                    <section aria-labelledby="board-title" className="min-w-0">
+                        <SectionHeading
+                            index={groups ? '02' : '01'}
+                            kicker={
+                                league
+                                    ? 'Championnat'
+                                    : groups
+                                      ? 'Croisement des poules'
+                                      : 'Élimination directe'
+                            }
+                            title={league ? 'Classement' : groups ? 'Phase finale' : 'Tableau'}
+                            id="board-title"
+                        />
+                        {league ? (
+                            <div className="flex flex-col gap-8">
+                                <StandingsTable
+                                    rows={board.standings}
+                                    teams={teams}
+                                    finished={'finished' === data.status}
+                                />
+                                <div className="flex flex-col gap-6">
+                                    {byRound(board.matches).map((round) => (
+                                        <div key={round[0].round} className="flex flex-col gap-3">
+                                            <h3 className="kicker text-secondary">
+                                                Journée {round[0].round}
+                                            </h3>
+                                            <ul className="grid gap-3 tablet:grid-cols-2 desktop:grid-cols-3">
+                                                {round.map((match) => (
+                                                    <li key={match.id}>
+                                                        <EncounterCard
+                                                            match={match}
+                                                            teams={teams}
+                                                            bestOf={data.bestOf}
+                                                            canPlay={canPlay(match)}
+                                                            canReset={canReset(match)}
+                                                            onPlay={setPlaying}
+                                                            onReset={onReset}
+                                                        />
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        ) : (
+                            <BracketView
+                                matches={board.matches}
+                                teams={teams}
+                                bestOf={data.bestOf}
+                                canPlay={canPlay}
+                                canReset={canReset}
+                                onPlay={setPlaying}
+                                onReset={onReset}
+                            />
+                        )}
+                    </section>
+                </>
             )}
 
             {!draft && (
                 <section aria-labelledby="games-title">
                     <SectionHeading
-                        index="02"
+                        index={groups ? '03' : '02'}
                         kicker="Historique"
                         title="Manches jouées"
                         id="games-title"
